@@ -77,14 +77,7 @@ namespace MyAIAgent.Services
                     // 🧪 Experimental  — RSI 30–40 AND slope up  → Track B (separate experiment)
                     // 🟡 Watching      — RSI < 40 AND slope down → monitor, no action
                     // ⚪ No Setup      — RSI >= 40               → nothing to do
-                    string signalStatus = "No Setup";
-                    if (currentRsi.HasValue && currentRsi < 40)
-                    {
-                        if (rsiSlope.HasValue && rsiSlope > 0)
-                            signalStatus = currentRsi < 30 ? "Entry Signal" : "Experimental";
-                        else
-                            signalStatus = "Watching";
-                    }
+                    string signalStatus = SignalClassifier.Classify(currentRsi, rsiSlope);
 
                     // ── Finding #1 exclusion rule ──────────────────────────────
                     bool passes = bahReturn <= 300;

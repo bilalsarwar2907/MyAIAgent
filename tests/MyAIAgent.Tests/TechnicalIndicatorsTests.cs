@@ -26,15 +26,13 @@ public class TechnicalIndicatorsTests
     {
         // Arrange: 20 prices going up 1, 2, 3 … 20
         var closes = new List<decimal> { 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 };
-        /* your code here */
-
+     
         // Act
         var rsi = TechnicalIndicators.CalculateRsiSeries(closes);
         /* call CalculateRsiSeries */
 
         // Assert
-        /* which index? */
-        Assert.Equal(100m, rsi[19]); // The last index (19) should have RSI of 100
+       Assert.Equal(100m, rsi[19]); // The last index (19) should have RSI of 100
     }
     [Fact]
     public void Rsi_Is50_WhenGainsEqualLosses()
