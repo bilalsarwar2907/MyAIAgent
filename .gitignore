@@ -500,3 +500,7 @@ app.db-journal
 # SQLite write-ahead-log sidecar files
 app.db-shm
 app.db-wal
+
+# Personal trading data written by daily_agent.py (never commit)
+trading-data/
+__pycache__/

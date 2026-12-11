@@ -1,0 +1,119 @@
+# Session 12 — Agentic AI Behaviors
+**Date:** 2026-08-19 (afternoon, same day as Session 11)
+**Status:** ✅ Complete — all 4 agentic behaviors live
+
+---
+
+## What Was Done
+
+### Task 1 — alpaca_trader.py copied to running location
+- Was only in project folder. Now in both folders.
+- Verified working from `C:\Users\biges\MyAIAgent\alpaca_trader.py`
+
+### Task 2 — daily_agent.py built and tested (Behaviors 1 + 2 + 4)
+- Pure Python, no backend dependency — uses yfinance + alpaca-py
+- Screens all 60 stocks, calculates RSI + slope using same Wilder's 14-period formula as `TechnicalIndicators.cs`
+- Classifies into 4-state pipeline per Frozen Rulebook
+- Fetches Alpaca positions, checks exit triggers (RSI > 60) and warnings (RSI > 55)
+- Writes three output files:
+  - `trading_output.txt` — plain-language daily report (read by AI chat)
+  - `daily_report.json` — structured data
+  - `trade_journal.log` — append-only permanent record
+- Windows toast notification fires on actionable states only — silent on NO ACTION and WATCHING
+- **Live test result:** 60 stocks screened, 19 excluded (B&H > 300%), 2 watching (LUV, ALK), both positions confirmed HOLD
+
+### Task 3 — Windows Task Scheduler registered
+- Task name: **MyAIAgent-DailyAgent**
+- Schedule: weekdays (MON–FRI) at 09:15
+- Verified: `schtasks /query /tn "MyAIAgent-DailyAgent"` → Ready
+- Python path: `C:\Users\biges\AppData\Local\Python\pythoncore-3.14-64\python.exe`
+- Script path: project folder / daily_agent.py
+
+### Task 4 — Behavior 3: Position awareness in chat
+- Added `BuildPortfolioContext()` private static method to `AIService.cs` — reads `trading_output.txt` and injects it into the system prompt
+- Added `AskAIWithPortfolioContext()` public method to `AIService.cs` — same as `AskAI()` but uses the enriched system prompt
+- Added `isPortfolioQuery` keyword block to `Program.cs` `/chat` endpoint — routes portfolio-related questions to the new method
+- Both files copied to running location; backend restarted
+- **Verified working:** Chat AI correctly cited IBM RSI 44.6, INTC 52.3, LUV RSI 38.2, ALK RSI 39.4 from the report without user pasting anything
+
+### Task 5 — Behavior 4: Trade journal first entry
+- Format: `DATE | STATE | Screened X | Entry: syms | Experimental: syms | Watching: syms | Positions: ... | P&L today: $X | Action: ...`
+- First entry (2026-08-19): `WATCHING | Screened 60 | Entry: none | Experimental: none | Watching: RIVN, LUV, AAL, ALK, JBLU | IBM RSI 47.8 P&L $+122.61 HOLD | INTC RSI 45.4 P&L $-50.50 HOLD | P&L today: $+7.23 | Action: none`
+
+---
+
+## 4 Agentic Behaviors — Summary
+
+| Behavior | What it does | How |
+|---|---|---|
+| 1 — Daily screener | Screens 60 stocks at 09:15, classifies signals, writes report | daily_agent.py + Task Scheduler |
+| 2 — Exit monitoring | Toast alert when position RSI > 60 (triggered) or > 55 (approaching) | daily_agent.py → send_toast() |
+| 3 — Position awareness | Chat AI answers "how are my trades?" using today's report | AIService.cs + Program.cs |
+| 4 — Trade journal | Appends one line per day to trade_journal.log | daily_agent.py → append_journal() |
+
+---
+
+## Files Created This Session
+
+| File | Purpose | Location |
+|---|---|---|
+| `daily_agent.py` | Agentic screener + exit monitor + journal + toast | Project folder (runs from there) |
+| `setup_windows_scheduler.bat` | Registers daily_agent.py in Task Scheduler | Project folder |
+| `test_toast.py` | One-time notification test (keep for reference) | Project folder |
+
+## Files Modified This Session
+
+| File | Change | Copied to running location? |
+|---|---|---|
+| `Services/AIService.cs` | Added `BuildPortfolioContext()` + `AskAIWithPortfolioContext()` | ✅ Yes |
+| `Program.cs` | Added `isPortfolioQuery` keyword block | ✅ Yes |
+| `alpaca_trader.py` | Copied to running location (no code change) | ✅ Yes |
+
+---
+
+## Decisions Made This Session
+
+| ID | Decision |
+|---|---|
+| D-14 | Agentic AI behavior is in-scope during validation phase — same Frozen Rulebook rules, enforced proactively |
+| D-15 | Full v2 UI redesign remains frozen — needs 20–30 trade outcomes first |
+| D-16 | Two UI additions approved (frozen for next session): live position RSI card + today's result card |
+| D-17 | daily_agent.py writes to trading_output.txt (single file, always current) |
+| D-18 | Windows toast (Option A) active. Telegram (Option B) frozen until after validation phase |
+
+---
+
+## Errors Fixed This Session
+
+- **alpaca_trader.py not found** — file was only in project folder; user ran from wrong directory. Fixed by directing to correct path and copying file.
+- **Windows toast one-liner failed** — `\$n` escaping broke in PowerShell/Python CLI. Fixed by creating `test_toast.py` as a proper file. The `send_toast()` function in daily_agent.py uses a multiline Python string and is unaffected.
+- **Behavior 3 first test showed hallucination** — backend was still running old AIService.cs/Program.cs (not copied yet). Fixed by copying both files and restarting `dotnet run`. Second test confirmed correct.
+- **maybe_notify() signature mismatch** — initial wiring tried to reconstruct exit_triggered as tuples. Fixed by reading directly from `json_report` dicts.
+
+---
+
+## Portfolio State at Session End (2026-08-19 17:32)
+
+| Symbol | Track | Qty | Avg Cost | P&L | RSI | Status |
+|---|---|---|---|---|---|---|
+| IBM | A | 5 | $213.06 | +$122.61 | 47.8 | HOLD |
+| INTC | A | 5 | $103.31 | -$50.50 | 45.4 | HOLD |
+
+Portfolio value: $100,114.94 | Cash: $98,460.94 | Today P&L: +$7.23
+
+**Watching (slope negative — not yet actionable):** LUV 38.2, ALK 39.4, RIVN, AAL, JBLU
+
+---
+
+## Starting Point for Session 13
+
+1. Read `trading_output.txt` — daily_agent.py will have already run at 09:15
+2. Check for Entry Signals or exit triggers
+3. If Entry Signal: review per Frozen Rulebook → enter via `alpaca_trader.py`
+4. If exit triggered: run `sell_market()` for that symbol in `alpaca_trader.py`
+
+**Frozen scope for Session 13 (D-16):**
+- Addition 1: Live position RSI card on Dashboard — `IBM: $231 | RSI 47.8 | HOLD` inline
+- Addition 2: "Today's Result" plain-language card at top of dashboard — *"Screener run Aug 19. 60 stocks checked. No entry signals. 6 in watching zone. Nothing to do today."*
+
+**GitHub push completed:** commit `b11d240` — Session 12 changes on `main`
