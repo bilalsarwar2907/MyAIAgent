@@ -28,5 +28,10 @@
 		     3.50.2: GHSA-2m69-gcr7-jv3q, aggregate-term memory corruption). 2.1.12+ is not affected. -->
 		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
 	</ItemGroup>
+	<ItemGroup>
+		<Compile Remove="tests\**" />
+		<Content Remove="tests\**" />
+		<None Remove="tests\**" />
+	</ItemGroup>
 	
 </Project>
