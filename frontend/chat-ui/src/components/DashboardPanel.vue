@@ -6,6 +6,12 @@
       <div>
         <h1 class="db-title">{{ greeting }}, {{ displayName }}</h1>
         <p class="db-subtitle">Here's what needs your attention today.</p>
+        <p
+          v-if="agentStatus"
+          class="db-freshness"
+          :class="agentStatus.state === 'fresh' ? 'db-fresh-ok' : 'db-fresh-warn'"
+          role="status"
+        >{{ freshnessLabel }}</p>
       </div>
       <button class="db-refresh" @click="loadAll" :disabled="loading" :title="loading ? 'Checking…' : 'Refresh'">
         <span class="db-refresh-icon" :class="{ 'db-spin': loading }">↻</span>
@@ -189,6 +195,7 @@ const screener      = ref(null)
 const portfolio     = ref(null)
 const screenerError = ref(false)
 const portfolioError = ref(false)
+const agentStatus   = ref(null)   // { state: 'fresh'|'stale'|'missing', lastRunLocal, ageHours }
 
 // ── Helpers ────────────────────────────────────────────────────
 const userName = () => localStorage.getItem('userName') ?? 'test2'
@@ -270,7 +277,32 @@ const insightText = computed(() => {
   return 'No signals today. The system is scanning every stock in your list and will surface the next opportunity when it meets your validated rules.'
 })
 
+// "Data as of …" line — shows when daily_agent.py last wrote its report,
+// and warns if it has stopped running (it once failed silently for 4 months).
+const freshnessLabel = computed(() => {
+  const s = agentStatus.value
+  if (!s) return ''
+  if (s.state === 'missing') return '⚠️ No daily report found yet — run daily_agent.py once.'
+  const when = new Date(s.lastRunLocal).toLocaleString('en-GB', {
+    weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+  })
+  const age = s.ageHours < 48 ? `${Math.round(s.ageHours)} h ago` : `${Math.round(s.ageHours / 24)} days ago`
+  return s.state === 'fresh'
+    ? `✅ Data as of ${when} (${age})`
+    : `⚠️ Data as of ${when} (${age}) — the daily agent has not run on schedule. Check the scheduled task.`
+})
+
 // ── Data loading ───────────────────────────────────────────────
+async function loadAgentStatus() {
+  try {
+    const res = await fetch(`${BASE}/api/agent/status`)
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    agentStatus.value = await res.json()
+  } catch {
+    agentStatus.value = null   // backend down — the existing error card already says so
+  }
+}
+
 async function loadScreener() {
   screenerError.value = false
   try {
@@ -296,7 +328,7 @@ async function loadPortfolio() {
 
 async function loadAll() {
   loading.value = true
-  await Promise.all([loadScreener(), loadPortfolio()])
+  await Promise.all([loadScreener(), loadPortfolio(), loadAgentStatus()])
   loading.value = false
 }
 
@@ -345,6 +377,12 @@ onMounted(loadAll)
   color: var(--text-muted);
   margin: 0;
 }
+.db-freshness {
+  font-size: 11px;
+  margin: 4px 0 0;
+}
+.db-fresh-ok   { color: var(--text-muted); }
+.db-fresh-warn { color: #b45309; font-weight: 600; }
 .db-refresh {
   background: var(--bg-panel-item);
   border: 1px solid var(--bg-panel-border);

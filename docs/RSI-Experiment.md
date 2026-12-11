@@ -1,7 +1,11 @@
-# MyAIAgent — Stock Trading Bot
-## Project Roadmap (Authoritative — Single Source of Truth)
+# MyAIAgent — RSI Experiment (Case Study #1)
+## Experiment log: Frozen Rulebook, findings, paper trades, decisions
 
-**Last Updated:** 2026-08-20 | **Session:** 13
+> **Renamed from `Roadmap.md` on 2026-12-11 (Phase 0).** The main plan is now [`Product-Roadmap.md`](Product-Roadmap.md) (v2.3 FINAL).
+> This file covers only the RSI experiment, which keeps running in the background as Case Study #1.
+> **Convention:** the *Project State* and *Live Status* tables are current. Session summaries are historical snapshots — never read them as live state.
+
+**Last Updated:** 2026-12-11 | **Session:** 14
 **Owner:** Bilal Sarwar | bilalsarwar2907@gmail.com
 
 ---
@@ -10,13 +14,13 @@
 
 | Field | Value |
 |---|---|
-| **Current Phase** | Paper Trading Validation |
+| **Current Phase** | Paper Trading Validation — runs in parallel with the product (not a gate, D-24) |
 | **Current Objective** | Accumulate 20–30 closed trades (Track A + B) to validate the RSI strategy |
-| **Current Verified Step** | ✅ Session 13 complete — Compare tab, Watchlist tab, Analyze fix, backend timeout fixed |
-| **Next Verified Step** | Read trading_output.txt at session start; check IBM/INTC RSI; implement D-16 UI additions when ready |
-| **Last Updated** | 2026-08-20 (Session 13) |
-| **Active Risks** | Only 1 closed trade — slow signal generation may extend validation timeline. INTC P&L -$50.50 and declining. GitHub push still pending (Sessions 12 + 13). |
-| **Last Session** | Session 13 — 2026-08-19/20 — UI polish (Compare/Watchlist tabs redesign), Analyze button fix, backend timeout fix |
+| **Current Verified Step** | ✅ Session 14 complete — two folders merged into one (C:\Users\biges\MyAIAgent), daily_agent.py fixed and running again, pushed to GitHub |
+| **Next Verified Step** | Decide on IBM exit (RSI 66.4 > 60 — rulebook says exit); confirm INTC's track. Product work follows `Product-Roadmap.md` (next: Phase 1A) |
+| **Last Updated** | 2026-12-11 (Session 14) |
+| **Active Risks** | Only 1 closed trade — validation is slow. daily_agent.py silently failed Aug 19 → Dec 11 (no alert on failure). INTC P&L -$244.45. (obj/ tracking and the .NET 8 CI mismatch were fixed in Phase 0.) |
+| **Last Session** | Session 14 — 2026-12-11 — One-folder cleanup, secrets to .env, scheduler re-registered |
 
 ---
 
@@ -33,17 +37,25 @@
 | D-07 | 2026-07 | TradingAgents reserved for deep dives only (~$7/run) | Too expensive for routine screening — Claude Finance Plugins cover 90% at zero cost | Active | 8 |
 | D-08 | 2026-07 | Two-track system (Track A + Track B) | Keeps original RSI < 30 experiment clean; Track B (RSI 30–40) enables faster learning | Active | 9 |
 | D-09 | 2026-07 | RSI slope filter added | Prevents buying a falling knife — RSI must be turning up before signalling | Active | 9 |
-| D-10 | 2026-07 | No new features until 20–30 closed trades | Philosophy: validate ideas, not add features | Active | 9 |
-| D-11 | 2026-08 | Project folder (Claude\Projects) is the edit location; running app is C:\Users\biges\MyAIAgent | Must copy changed files to running location after edits | Active | 11 |
-| D-12 | 2026-08 | All backend .cs files confirmed content-identical between project folder and running location | Size differences were CRLF line endings only — no real code divergence | Active | 11 |
-| D-13 | 2026-08 | ScreenerService.cs (dual-track version) synced to running location | Was the only genuine code gap — frontend had dual-track UI but backend lacked it | Active | 11 |
+| D-10 | 2026-07 → reworded 2026-12 | ~~No new features until 20–30 closed trades~~ → **No changes to the RSI experiment rules. Product, UX, refactoring and learning features are allowed.** | Original wording was already broken in Sessions 12–13; the product pivot (D-24) needs feature work | Active (reworded, Session 14) | 9 / 14 |
+| D-11 | 2026-08 | Project folder (Claude\Projects) is the edit location; running app is C:\Users\biges\MyAIAgent | Must copy changed files to running location after edits | Superseded by D-21 | 11 |
+| D-12 | 2026-08 | All backend .cs files confirmed content-identical between project folder and running location | Size differences were CRLF line endings only — no real code divergence | Superseded by D-21 | 11 |
+| D-13 | 2026-08 | ScreenerService.cs (dual-track version) synced to running location | Was the only genuine code gap — frontend had dual-track UI but backend lacked it | Superseded by D-21 | 11 |
 | D-14 | 2026-08 | Agentic AI behavior is in-scope during validation phase | Not a new strategy — same Frozen Rulebook rules, enforced proactively by the AI | Active | 12 |
-| D-15 | 2026-08 | Full v2 UI redesign remains frozen | Needs 20–30 trade outcomes before redesign | Active | 12 |
+| D-15 | 2026-08 | Full v2 UI redesign remains frozen | Needs 20–30 trade outcomes before redesign | **Unfrozen** (Session 14) — the 5-step UI is now the main product, see Product-Roadmap Phase 2 | 12 |
 | D-16 | 2026-08 | Two UI additions approved (frozen for future session): live position RSI card + today's result card | Reduce friction without redesigning | Frozen — implement when ready | 12 |
 | D-17 | 2026-08 | daily_agent.py writes to trading_output.txt (single file, always current) | Replaces run_status_check.bat output — one file Claude reads at session start | Active | 12 |
 | D-18 | 2026-08 | Notification Option A (Windows toast) — active. Option B (Telegram) — frozen | Toast fires on: EXIT TRIGGERED, ENTRY SIGNAL, EXIT APPROACHING, EXPERIMENTAL. Silent otherwise. | Active | 12 |
 | D-19 | 2026-08 | Analyze fast-path bypass implemented in Program.cs | DecideTool() Ollama call was causing 5-min timeout — regex extracts symbol directly | Active | 13 |
 | D-20 | 2026-08 | expand-chat custom DOM event added | Analyze button now auto-expands chat column so response is always visible | Active | 13 |
+| D-21 | 2026-12 | ONE project folder: C:\Users\biges\MyAIAgent (git + GitHub). Old Claude\Projects copy renamed to "MyAIAgent — OLD" | Two folders caused stale edits and a silent 4-month scheduler failure | Active | 14 |
+| D-22 | 2026-12 | All secrets only in .env / appsettings.Development.json (both gitignored). No keys in code | Repo is public; an old Alpaca key was in git history (already rotated) | Active | 14 |
+| D-23 | 2026-12 | Personal trading output lives in trading-data/ (gitignored) | Keep personal P&L out of the public repo | Active | 14 |
+| D-24 → D-29 | 2026-12 | Product decisions (goal, audience, hosting, AI, login, language) | See `Product-Roadmap.md` §2 | Active | 14 |
+| D-30 | 2026-12 | Git history left as-is — no purge | Only leak was an old Alpaca paper key, already rotated and dead; current Alpha Vantage key was checked and never committed | Active | 14 |
+| D-31 | 2026-12 | daily_agent.py runs at 09:15 Danish time on weekdays | That is before the US open, so it uses the previous US close — correct for daily RSI | Active | 14 |
+| D-32 | 2026-12 | Sector rule (Rulebook #4) = **Energy only** for the Core rule; all other sectors count as Variation | "Another validated sector" was undefined and allowed after-the-fact choices | Active | 14 |
+| D-33 | 2026-12 | run_status_check.bat retired | Replaced by daily_agent.py (D-17); no code or scheduled task uses it | Active | 14 |
 
 ---
 
@@ -53,7 +65,7 @@
 1. Stock appears in Screener
 2. RSI < 30 at entry (Track A) — or RSI 30–40 (Track B, experimental, kept separate)
 3. 10y B&H return < 300%
-4. Sector = Energy or another validated sector (Track A only)
+4. Sector = Energy (Track A / Core rule only — D-32). Any other sector → Track B / Variation
 5. RSI slope must be positive (turning up) at entry
 6. Enter paper trade via alpaca_trader.py, log a one-sentence note
 7. Exit when RSI > 60
@@ -76,19 +88,19 @@
 
 | Component | Status | Location |
 |---|---|---|
-| Backend (ASP.NET Core) | Running on port 60363 | C:\Users\biges\MyAIAgent\ |
+| Backend (ASP.NET Core) | Running on port 60363 — refactored Sept 2026 (Endpoints/ modules, ChatIntentRouter, DI interfaces, BCrypt) | C:\Users\biges\MyAIAgent\ |
 | Frontend (Vue 3 + Vite) | Running on port 5173 | C:\Users\biges\MyAIAgent\frontend\chat-ui\ |
 | Screener | ✅ 4-state pipeline live | ScreenerService.cs + ScreenerPanel.vue |
-| Paper Portfolio | ✅ Alpaca connected | alpaca_trader.py (in BOTH folders) |
+| Paper Portfolio | ✅ Alpaca connected | alpaca_trader.py (reads .env) |
 | All 12 tabs | ✅ Built and audited | Volatility tab removed from nav |
-| daily_agent.py | ✅ Runs screener + checks exits + writes report + journal + toast | Project folder |
-| Windows Task Scheduler | ✅ MyAIAgent-DailyAgent fires weekdays at 09:15 | Registered 2026-08-19 |
-| AIService.cs | ✅ AskAIWithPortfolioContext() injects trading_output.txt | Both folders |
-| Program.cs | ✅ isPortfolioQuery block + Analyze fast-path bypass | Both folders |
-| trade_journal.log | ✅ Append-only permanent record | Project folder |
+| daily_agent.py | ✅ Runs screener + checks exits + writes report + journal + toast (reads .env) | Repo root → writes to trading-data/ |
+| Windows Task Scheduler | ✅ MyAIAgent-DailyAgent fires weekdays at 09:15 | Re-registered 2026-12-11 → C:\Users\biges\MyAIAgent\daily_agent.py |
+| AIService.cs | ✅ AskAIWithPortfolioContext() injects trading_output.txt | Path set by Trading:PortfolioReportPath in appsettings.Development.json |
+| Program.cs | ✅ Composition root only; routes live in Endpoints/, chat routing in ChatIntentRouter | Repo root |
+| trade_journal.log | ✅ Append-only permanent record | trading-data/ |
 | Compare tab | ✅ Redesigned — renamed from "Multi", purpose card + subtitle | Session 13 |
 | Watchlist tab | ✅ Redesigned — RSI info strip + 3-step purpose card | Session 13 |
-| GitHub repo | ⚠️ Needs push of Sessions 12 + 13 changes | github.com/bilalsarwar2907/MyAIAgent |
+| GitHub repo | ✅ Up to date (2026-12-11) | github.com/bilalsarwar2907/MyAIAgent |
 
 ### Agentic AI — 4 Behaviors (all live as of Session 12)
 
@@ -99,7 +111,7 @@
 | 3 — Position awareness | Chat AI answers "how are my trades?" using today's report | AIService.cs + Program.cs |
 | 4 — Trade journal | Appends one line per day to trade_journal.log | daily_agent.py → append_journal() |
 
-### Key Files (daily_agent.py outputs — all in project folder)
+### Key Files (daily_agent.py outputs — all in trading-data/)
 ```
 trading_output.txt   — plain-language daily report (read by Claude at session start)
 daily_report.json    — structured data (used by backend in future)
@@ -120,22 +132,22 @@ RSI ≥ 40                → "No Setup"       ⚪  Nothing to do
 
 | Metric | Value |
 |---|---|
-| Closed trades | 1 (IBM, +$42.82, closed July 2026) |
+| Closed trades | Track A (Core): 1 (IBM, +$42.82, closed July 2026) · Track B (Variation): 0 |
 | Target closed trades | 20–30 |
 | Remaining | 19–29 |
-| Open positions | **2** — IBM and INTC |
+| Open positions | **2** — IBM (🔴 exit triggered) and INTC |
 | Pending orders | None |
-| Portfolio value | $100,114.94 (cash: $98,460.94) |
+| Portfolio value | $100,105.57 (cash: $98,460.94) — 2026-12-11 |
 | Exit rule | RSI > 60 |
 
-### Open Position Detail (as of 2026-08-19 17:32)
+### Open Position Detail (as of 2026-12-11 16:25)
 
-| Symbol | Track | Qty | Avg Cost | P&L | RSI (Aug 19 EOD) | Exit Triggered? |
+| Symbol | Track | Qty | Avg Cost | P&L | RSI (Dec 11) | Exit Triggered? |
 |---|---|---|---|---|---|---|
-| IBM | A (RSI < 30 entry) | 5 | $213.06 | +$122.61 | 47.8 | ❌ Hold (need >60) |
-| INTC | A or B (confirm) | 5 | $103.31 | -$50.50 | 45.4 | ❌ Hold (need >60) |
+| IBM | A (RSI < 30 entry) | 5 | $213.06 | +$307.20 | 66.4 | 🔴 EXIT TRIGGERED — sell_market('IBM', 5) |
+| INTC | ⚠️ Track not recorded — confirm A or B from the entry RSI | 5 | $103.31 | -$244.45 | 38.7 | ❌ Hold (need >60) |
 
-**Both positions: HOLD. No stop-loss rule — exit only at RSI > 60.**
+**IBM: exit per rulebook. INTC: HOLD. No stop-loss rule — exit only at RSI > 60.**
 
 **Note:** daily_agent.py runs at 09:15 weekdays and updates trading_output.txt automatically.
 
@@ -144,7 +156,7 @@ RSI ≥ 40                → "No Setup"       ⚪  Nothing to do
 C:\Users\biges\AppData\Local\Python\pythoncore-3.14-64\python.exe "C:\Users\biges\MyAIAgent\alpaca_trader.py"
 
 # Manual agent run (anytime):
-C:\Users\biges\AppData\Local\Python\pythoncore-3.14-64\python.exe "C:\Users\biges\Claude\Projects\MyAIAgent — Stock Trading Bot\daily_agent.py"
+C:\Users\biges\AppData\Local\Python\pythoncore-3.14-64\python.exe "C:\Users\biges\MyAIAgent\daily_agent.py"
 ```
 
 ---
@@ -157,34 +169,30 @@ C:\Users\biges\AppData\Local\Python\pythoncore-3.14-64\python.exe "C:\Users\bige
 | TradingView MCP | ✅ | Pine Script & backtesting | Claude Code + TradingView Desktop (debug mode port 9222) |
 | Vibe-Trading | ✅ | Strategy backtesting | `cd C:\Users\biges\Vibe-Trading` → `vibe-trading.exe serve` → http://127.0.0.1:8000 |
 | TradingAgents | ✅ | Deep-dive AI trading firm | `tradingagents.exe` in terminal with ANTHROPIC_API_KEY set (~$3–7/run) |
-| Alpaca Paper Trading | ✅ | Execute & track trades | `python alpaca_trader.py` (in both folders) |
+| Alpaca Paper Trading | ✅ | Execute & track trades | `python alpaca_trader.py` |
 | OpenBB | ⬜ Planned | Professional data layer | Not yet installed |
 
 ---
 
-## TWO-FOLDER ARCHITECTURE (critical to remember)
+## PROJECT LAYOUT (one folder — D-21)
 
 ```
-EDIT HERE:   C:\Users\biges\Claude\Projects\MyAIAgent — Stock Trading Bot\
-RUN HERE:    C:\Users\biges\MyAIAgent\
-GITHUB:      github.com/bilalsarwar2907/MyAIAgent (linked to running folder)
+C:\Users\biges\MyAIAgent\          ← the ONLY project folder (git → GitHub)
+├── Program.cs                       composition root (DI, middleware, Map*Endpoints)
+├── Endpoints\                       one file per feature (SRP)
+├── Services\  Tools\  Models\  Data\  Configuration\  Common\  Controllers\
+├── frontend\chat-ui\                Vue 3 + Vite frontend
+├── alpaca_trader.py  daily_agent.py  (both read .env)
+├── scripts\                         .bat helpers + test_toast.py
+├── docs\                            Product-Roadmap.md, RSI-Experiment.md, IDEAS.md, TOOLS-TRACKER.md, sessions\, archive\
+├── trading-data\                    daily reports + trade journal (gitignored)
+├── .env                             Alpaca keys (gitignored)
+└── appsettings.Development.json     Alpha Vantage key + report path (gitignored)
 ```
 
-**After editing any .cs file: copy to running location → restart backend (`dotnet run`)**
-**After editing any .vue file: copy to running location → frontend hot-reloads automatically**
-**daily_agent.py runs from the project folder — do not need to copy it.**
-
-Backend copy command:
-```powershell
-Copy-Item "C:\Users\biges\Claude\Projects\MyAIAgent — Stock Trading Bot\Services\<File>.cs" `
-          "C:\Users\biges\MyAIAgent\Services\<File>.cs"
-```
-
-Vue files copy command:
-```powershell
-Copy-Item "C:\Users\biges\Claude\Projects\MyAIAgent — Stock Trading Bot\chat-ui\src\components\<File>.vue" `
-          "C:\Users\biges\MyAIAgent\frontend\chat-ui\src\components\<File>.vue" -Force
-```
+- Edit and run in the same folder. No copying.
+- Backend: `cd C:\Users\biges\MyAIAgent` → `dotnet run` (or `scripts\restart_backend.bat`). Health: http://localhost:60363/health
+- Old folder `C:\Users\biges\Claude\Projects\MyAIAgent — OLD` is a backup only — delete after ~2026-12-18.
 
 ---
 
@@ -216,7 +224,7 @@ Copy-Item "C:\Users\biges\Claude\Projects\MyAIAgent — Stock Trading Bot\chat-u
 | — | v2 UI (5-tab beginner redesign: Learn→Discover→Practice→Review→Improve) | After 10 closed trades | ⏸ |
 | — | Historical Practice / Decision Replay | Phase 4 | ⏸ |
 
-**All backlog items are frozen until 20–30 closed trades are accumulated.**
+**Superseded (Session 14):** this backlog is no longer gated on closed trades. Product work is planned only in `Product-Roadmap.md`; the v2 UI and Decision Replay are now its Phases 2 and 3. Items here are kept for reference.
 
 ---
 
@@ -237,6 +245,8 @@ Copy-Item "C:\Users\biges\Claude\Projects\MyAIAgent — Stock Trading Bot\chat-u
 | 11 | 2026-08-19 | File sync audit, screener fix, bat fix, Roadmap created, Alpaca confirmed, RSI checked |
 | 12 | 2026-08-19 | Agentic AI build — all 4 behaviors live, daily_agent.py, scheduler, chat integration |
 | 13 | 2026-08-19/20 | UI polish — Compare tab redesign, Watchlist tab redesign, Analyze fix, backend timeout fix |
+| — | 2026-09-02 → 10-23 | Refactor commits in the real GitHub-linked folder (C:\Users\biges\MyAIAgent), not the old Claude\Projects copy — no session notes: Program.cs split into Endpoints/ (SRP), DIP/config/interfaces, ChatIntentRouter, BCrypt passwords, secrets to .env, lint/build warnings cleared |
+| 14 | 2026-12-11 | One-folder cleanup, daily_agent.py secrets → .env, scheduler re-registered, pushed to GitHub |
 
 ---
 
@@ -350,7 +360,7 @@ D-19, D-20 — see Decision Registry above.
 | `expand-chat` | Any component → App.vue | Force-expand collapsed chat column |
 
 ### Outstanding Issues
-- GitHub push still pending — Sessions 12 + 13 changes uncommitted
+- ~~GitHub push still pending~~ — done (Aug 2026)
 - phi3:mini Analyze output quality — repetitive formatting (non-urgent, backlog item 18)
 
 ### Starting Point for Next Session
@@ -366,7 +376,7 @@ D-19, D-20 — see Decision Registry above.
 **Frozen scope available next session (D-16):**
 - Two UI additions: live position RSI card + "today's result" card on dashboard
 
-**Pending user action — GitHub push (Sessions 12 + 13):**
+**~~Pending user action — GitHub push (Sessions 12 + 13)~~ — superseded: pushed in commits f59cc19 / 6f3a84e / 6c0c59c (Aug 2026).** Kept for history only:
 ```
 cd C:\Users\biges\MyAIAgent
 git add Services/AIService.cs Program.cs
@@ -377,7 +387,7 @@ git commit -m "Sessions 12-13: Agentic AI, daily_agent.py, chat portfolio contex
 git push origin main
 ```
 
-**Critical decisions that must not be lost:**
+**Critical decisions that must not be lost:** *(historical — D-10 was reworded in Session 14)*
 - No new features until 20–30 closed trades (D-10)
 - Track A and Track B results must NEVER be mixed
 - Locked files must not be modified without explicit confirmation + full re-backtest (D-03)
@@ -385,3 +395,41 @@ git push origin main
 - No stop-loss rule in Frozen Rulebook — exit only at RSI > 60
 - Option B (Telegram) is frozen — do not implement until after validation phase (D-18)
 - Analyze fast-path bypass is in Program.cs ~line 900 — do not remove it (D-19)
+
+---
+
+## SESSION 14 SUMMARY
+**Date:** 2026-12-11
+**Gap from Session 13:** ~16 weeks
+
+### What Was Done
+- Found that the Claude\Projects folder was a stale August copy; C:\Users\biges\MyAIAgent is the real, refactored, GitHub-linked project
+- Copied the files only the old folder had into the real project: daily_agent.py (root), scripts\, docs\, trading-data\
+- daily_agent.py: removed hard-coded Alpaca keys → reads .env; outputs → trading-data\
+- Updated paths in scripts\*.bat, run_status_check.bat (retired in Phase 0, D-33) and Trading:PortfolioReportPath
+- Added trading-data/ and __pycache__/ to .gitignore; added frontend CI workflow (.github/workflows/chat-ui.yml)
+- Re-registered the 09:15 scheduled task; test run OK
+- Backend restarted from the new folder — /health OK
+- Confirmed Alpaca has one active key and it matches .env (old leaked key already invalid)
+- Old folder renamed to "MyAIAgent — OLD"; Claude project now connected to C:\Users\biges\MyAIAgent
+- Commit 55ab6c7 pushed to GitHub
+
+### Findings
+- daily_agent.py had not run since 2026-08-19 — the scheduler failed silently for ~4 months
+- IBM RSI 66.4 → exit triggered per Frozen Rulebook (+$307.20)
+
+### Phase 0 (same session)
+- Roadmap.md renamed to RSI-Experiment.md; D-10 reworded, D-13 superseded, D-15 unfrozen; D-30 → D-33 recorded
+- obj/ and .vs/ untracked from git; dotnet.yml → .NET 10
+- run_status_check.bat retired (D-33)
+- New `/api/agent/status` endpoint + "Data as of …" line on the Home dashboard (warns when the agent is late)
+
+### Known Issues (for the refactor plan)
+- No alert outside the app when daily_agent.py fails (the dashboard now warns)
+- API base URL `http://localhost:60363` is hard-coded in several Vue components
+- RSI is calculated twice (daily_agent.py and TechnicalIndicators.cs)
+
+### Starting Point for Next Session
+1. Check `trading-data\trading_output.txt` is fresh (written < 26 h ago on a weekday), then read it
+2. Record IBM exit if sold (2nd closed trade)
+3. Product work: start Phase 1A in `Product-Roadmap.md`

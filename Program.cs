@@ -149,6 +149,7 @@ app.MapResearchEndpoints();
 app.MapScreenerEndpoints();
 app.MapPaperPortfolioEndpoints();
 app.MapConversationEndpoints();
+app.MapAgentStatusEndpoints();
 
 app.MapChatEndpoints();
 
