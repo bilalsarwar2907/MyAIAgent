@@ -69,8 +69,7 @@ namespace MyAIAgent.Services
 
                     if (entryBar != null && exitBar != null && entryBar.Close > 0)
                     {
-                        trade.BenchmarkBahReturn = Math.Round(
-                            ((exitBar.Close - entryBar.Close) / entryBar.Close) * 100, 2);
+                        trade.BenchmarkBahReturn = ReturnCalculator.PercentReturn(entryBar.Close, exitBar.Close);
                     }
                 }
             }
@@ -103,7 +102,7 @@ namespace MyAIAgent.Services
             {
                 decimal? currentPrice = priceMap.TryGetValue(t.Symbol, out var p) ? p : null;
                 decimal? unrealizedPct = currentPrice.HasValue && t.EntryPrice > 0
-                    ? Math.Round(((currentPrice.Value - t.EntryPrice) / t.EntryPrice) * 100, 2)
+                   ? ReturnCalculator.PercentReturn(t.EntryPrice, currentPrice.Value)
                     : null;
 
                 return new OpenTradeRow
@@ -126,7 +125,7 @@ namespace MyAIAgent.Services
             var closedRows = closed.Select(t =>
             {
                 decimal? tradePct = t.ExitPrice.HasValue && t.EntryPrice > 0
-                    ? Math.Round(((t.ExitPrice.Value - t.EntryPrice) / t.EntryPrice) * 100, 2)
+                   ? ReturnCalculator.PercentReturn(t.EntryPrice, t.ExitPrice.Value)
                     : null;
 
                 decimal? vsbenchmark = tradePct.HasValue && t.BenchmarkBahReturn.HasValue
